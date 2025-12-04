@@ -8,6 +8,10 @@ export const signUpWithEmail = async ({ email, password, fullName, country, inve
     try {
         const response = await auth.api.signUpEmail({ body: { email, password, name: fullName } })
 
+        if(!response) {
+            return { success: false, error: 'Failed to create account. Please try again.' }
+        }
+
         if(response) {
             await inngest.send({
                 name: 'app/user.created',
@@ -16,9 +20,28 @@ export const signUpWithEmail = async ({ email, password, fullName, country, inve
         }
 
         return { success: true, data: response }
-    } catch (e) {
+    } catch (e: any) {
         console.log('Sign up failed', e)
-        return { success: false, error: 'Sign up failed' }
+        
+        // Extract error message from Better Auth response
+        let errorMessage = 'Failed to create account. Please try again.';
+        
+        if (e?.message) {
+            // Check for common error messages
+            if (e.message.includes('email') || e.message.includes('Email')) {
+                errorMessage = 'This email is already registered. Please sign in instead.';
+            } else if (e.message.includes('password') || e.message.includes('Password')) {
+                errorMessage = 'Password does not meet requirements.';
+            } else {
+                errorMessage = e.message;
+            }
+        } else if (e?.status === 400 || e?.statusCode === 400) {
+            errorMessage = 'Invalid information provided. Please check your details.';
+        } else if (typeof e === 'string') {
+            errorMessage = e;
+        }
+        
+        return { success: false, error: errorMessage }
     }
 }
 
@@ -26,10 +49,28 @@ export const signInWithEmail = async ({ email, password }: SignInFormData) => {
     try {
         const response = await auth.api.signInEmail({ body: { email, password } })
 
+        if (!response) {
+            return { success: false, error: 'Invalid email or password' }
+        }
+
         return { success: true, data: response }
-    } catch (e) {
+    } catch (e: any) {
         console.log('Sign in failed', e)
-        return { success: false, error: 'Sign in failed' }
+        
+        // Extract error message from Better Auth response
+        let errorMessage = 'Invalid email or password';
+        
+        if (e?.message) {
+            errorMessage = e.message;
+        } else if (e?.status === 401 || e?.statusCode === 401) {
+            errorMessage = 'Invalid email or password';
+        } else if (e?.status === 400 || e?.statusCode === 400) {
+            errorMessage = 'Invalid email or password';
+        } else if (typeof e === 'string') {
+            errorMessage = e;
+        }
+        
+        return { success: false, error: errorMessage }
     }
 }
 

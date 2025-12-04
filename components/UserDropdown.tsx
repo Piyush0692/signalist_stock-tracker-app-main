@@ -18,6 +18,20 @@ import {signOut} from "@/lib/actions/auth.actions";
 const UserDropdown = ({ user, initialStocks }: {user: User, initialStocks: StockWithWatchlistStatus[]}) => {
     const router = useRouter();
 
+    // Generate avatar URL from user's name and email if no image is provided
+    const getAvatarUrl = () => {
+        if (user.image) {
+            return user.image;
+        }
+        // Use UI Avatars service to generate avatar from user's name
+        const name = encodeURIComponent(user.name || user.email);
+        const background = 'FDD458'; // Yellow color matching the theme
+        const color = '000000'; // Black text
+        return `https://ui-avatars.com/api/?name=${name}&background=${background}&color=${color}&size=128&bold=true`;
+    };
+
+    const avatarUrl = getAvatarUrl();
+
     const handleSignOut = async () => {
         await signOut();
         router.push("/sign-in");
@@ -28,9 +42,9 @@ const UserDropdown = ({ user, initialStocks }: {user: User, initialStocks: Stock
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="flex items-center gap-3 text-gray-4 hover:text-yellow-500">
                     <Avatar className="h-8 w-8">
-                        <AvatarImage src="https://avatars.githubusercontent.com/u/153423955?s=280&v=4" />
+                        <AvatarImage src={avatarUrl} alt={user.name} />
                         <AvatarFallback className="bg-yellow-500 text-yellow-900 text-sm font-bold">
-                            {user.name[0]}
+                            {user.name[0]?.toUpperCase() || user.email[0]?.toUpperCase()}
                         </AvatarFallback>
                     </Avatar>
                     <div className="hidden md:flex flex-col items-start">
@@ -44,9 +58,9 @@ const UserDropdown = ({ user, initialStocks }: {user: User, initialStocks: Stock
                 <DropdownMenuLabel>
                     <div className="flex relative items-center gap-3 py-2">
                         <Avatar className="h-10 w-10">
-                            <AvatarImage src="https://avatars.githubusercontent.com/u/153423955?s=280&v=4" />
+                            <AvatarImage src={avatarUrl} alt={user.name} />
                             <AvatarFallback className="bg-yellow-500 text-yellow-900 text-sm font-bold">
-                                {user.name[0]}
+                                {user.name[0]?.toUpperCase() || user.email[0]?.toUpperCase()}
                             </AvatarFallback>
                         </Avatar>
                         <div className="flex flex-col">

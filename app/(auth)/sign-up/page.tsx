@@ -3,6 +3,7 @@
 import {useForm} from "react-hook-form";
 import {Button} from "@/components/ui/button";
 import InputField from "@/components/forms/InputField";
+import PasswordField from "@/components/forms/PasswordField";
 import SelectField from "@/components/forms/SelectField";
 import {INVESTMENT_GOALS, PREFERRED_INDUSTRIES, RISK_TOLERANCE_OPTIONS} from "@/lib/constants";
 import {CountrySelectField} from "@/components/forms/CountrySelectField";
@@ -17,6 +18,8 @@ const SignUp = () => {
         register,
         handleSubmit,
         control,
+        setValue,
+        watch,
         formState: { errors, isSubmitting },
     } = useForm<SignUpFormData>({
         defaultValues: {
@@ -34,11 +37,18 @@ const SignUp = () => {
     const onSubmit = async (data: SignUpFormData) => {
         try {
             const result = await signUpWithEmail(data);
-            if(result.success) router.push('/');
+            if(result.success) {
+                router.push('/');
+            } else {
+                // Show error message from the server action
+                toast.error('Sign up failed', {
+                    description: result.error || 'Failed to create account. Please try again.'
+                });
+            }
         } catch (e) {
             console.error(e);
             toast.error('Sign up failed', {
-                description: e instanceof Error ? e.message : 'Failed to create an account.'
+                description: e instanceof Error ? e.message : 'An unexpected error occurred. Please try again.'
             })
         }
     }
@@ -66,12 +76,13 @@ const SignUp = () => {
                     validation={{ required: 'Email name is required', pattern: /^\w+@\w+\.\w+$/, message: 'Email address is required' }}
                 />
 
-                <InputField
+                <PasswordField
                     name="password"
                     label="Password"
                     placeholder="Enter a strong password"
-                    type="password"
                     register={register}
+                    setValue={setValue}
+                    watch={watch}
                     error={errors.password}
                     validation={{ required: 'Password is required', minLength: 8 }}
                 />

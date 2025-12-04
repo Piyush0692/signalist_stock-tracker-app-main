@@ -26,11 +26,18 @@ const SignIn = () => {
     const onSubmit = async (data: SignInFormData) => {
         try {
             const result = await signInWithEmail(data);
-            if(result.success) router.push('/');
+            if(result.success) {
+                router.push('/');
+            } else {
+                // Show error message from the server action
+                toast.error('Sign in failed', {
+                    description: result.error || 'Invalid email or password. Please try again.'
+                });
+            }
         } catch (e) {
             console.error(e);
             toast.error('Sign in failed', {
-                description: e instanceof Error ? e.message : 'Failed to sign in.'
+                description: e instanceof Error ? e.message : 'An unexpected error occurred. Please try again.'
             })
         }
     }
